@@ -7,6 +7,7 @@
 const PAGE_TITLES = {
   research:   'Viral Research Hub',
   trends:     'Trend Analysis',
+  content:    'Content kiến thức',
   knowledge:  'Knowledge Base',
   campaigns:  'Campaigns',
   ideas:      'Ideas Board',
@@ -31,6 +32,7 @@ function navigate(page) {
   const renderers = {
     research:   renderResearch,
     trends:     renderTrends,
+    content:    renderContent,
     knowledge:  renderKnowledge,
     campaigns:  renderCampaigns,
     ideas:      renderIdeas,

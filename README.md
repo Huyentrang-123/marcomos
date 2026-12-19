@@ -8,6 +8,7 @@ App quản lý và hỗ trợ phòng media trong việc nghiên cứu, sáng t�
 |---|---|
 | 🔍 Viral Research | Tìm kiếm video viral mỹ phẩm theo khu vực, nền tảng, từ khóa |
 | 📈 Trend Analysis | Xu hướng hashtag, category, format nội dung |
+| 📝 Content kiến thức | Kho 16 chủ đề video kiến thức (theo nhóm), sườn kịch bản chi tiết song ngữ, 5 khung kịch bản, 9 video mẫu, checklist duyệt |
 | 📚 Knowledge Base | Bài viết hướng dẫn chiến lược content |
 | 🗓️ Campaigns | Quản lý chiến dịch marketing |
 | 💡 Ideas Board | Kanban board quản lý ý tưởng nội dung |
@@ -38,6 +39,7 @@ Trong Hostinger → **Domains** → trỏ domain về hosting.
 │   ├── css/main.css    # Toàn bộ styles
 │   └── js/
 │       ├── data.js     # Dữ liệu tĩnh & mock content
+│       ├── content-data.js  # Chủ đề, sườn kịch bản, video mẫu (tab Content kiến thức)
 │       └── app.js      # Logic SPA (routing, render, state)
 └── README.md
 ```
