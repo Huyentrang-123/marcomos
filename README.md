@@ -8,7 +8,7 @@ App quản lý và hỗ trợ phòng media trong việc nghiên cứu, sáng t�
 |---|---|
 | 🔍 Viral Research | Tìm kiếm video viral mỹ phẩm theo khu vực, nền tảng, từ khóa |
 | 📈 Trend Analysis | Xu hướng hashtag, category, format nội dung |
-| 📝 Content kiến thức | Kho 16 chủ đề video kiến thức (theo nhóm), sườn kịch bản chi tiết song ngữ, 5 khung kịch bản, 9 video mẫu, checklist duyệt |
+| 📝 Content kiến thức | 3 nhóm chủ đề trên một trang (Câu chuyện và niềm tin, Kiến thức về da, Hoạt chất và cách dùng); kịch bản tiếng Việt sửa trực tiếp, tải Word; video mẫu tự phân loại theo từ khóa |
 | 📚 Knowledge Base | Bài viết hướng dẫn chiến lược content |
 | 🗓️ Campaigns | Quản lý chiến dịch marketing |
 | 💡 Ideas Board | Kanban board quản lý ý tưởng nội dung |
