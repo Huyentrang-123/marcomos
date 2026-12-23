@@ -7,6 +7,7 @@
   <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
   <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.10/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <style>
@@ -2286,6 +2287,27 @@ function VideoMauPanel() {
     setUrl(''); setNotes(''); setMarket(''); setAdding(false);
   };
 
+  const exportExcel = () => {
+    const rows = [...videos]
+      .sort((a,b) => (a.createdAt||'').localeCompare(b.createdAt||''))
+      .map((v, i) => ({
+        'STT': i + 1,
+        'Nền tảng': getPlatform(v.url||'').name,
+        'Link': v.url || '',
+        'Ghi chú': v.notes || '',
+        'Thị trường': v.market || '',
+        'Trạng thái': v.status || 'Chờ duyệt',
+        'Ngày thêm': v.createdAt ? v.createdAt.slice(0,10) : '',
+      }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = [
+      {wch:5},{wch:12},{wch:55},{wch:50},{wch:16},{wch:14},{wch:12}
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Video mẫu');
+    XLSX.writeFile(wb, `video-mau-${new Date().toISOString().slice(0,10)}.xlsx`);
+  };
+
   const STATUSES = ['Chờ duyệt', 'Đã duyệt', 'Đã book KOC'];
   const STATUS_STYLE = {
     'Chờ duyệt':  { background:'#fef9c3', color:'#854d0e', border:'1.5px solid #ca8a04' },
@@ -2309,9 +2331,16 @@ function VideoMauPanel() {
           <div style={{fontSize:16,fontWeight:700,marginBottom:3}}>🎬 Video mẫu thị trường</div>
           <div style={{fontSize:13,color:'var(--text-secondary)'}}>Nhân sự gắn link video hay → chị xem và book KOC quay tương tự</div>
         </div>
-        <button className="btn btn-primary btn-sm" style={{whiteSpace:'nowrap'}} onClick={() => setAdding(o => !o)}>
-          {adding ? '✕ Đóng' : '+ Thêm video'}
-        </button>
+        <div style={{display:'flex',gap:8,flexShrink:0}}>
+          {videos.length > 0 && (
+            <button className="btn btn-ghost btn-sm" style={{whiteSpace:'nowrap'}} onClick={exportExcel} title="Tải file Excel">
+              📥 Xuất Excel
+            </button>
+          )}
+          <button className="btn btn-primary btn-sm" style={{whiteSpace:'nowrap'}} onClick={() => setAdding(o => !o)}>
+            {adding ? '✕ Đóng' : '+ Thêm video'}
+          </button>
+        </div>
       </div>
 
       {/* Add form */}
