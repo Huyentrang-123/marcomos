@@ -2276,36 +2276,10 @@ function VideoMauPanel() {
     return { icon: '🔗', name: 'Link' };
   };
 
-  const getYtId = (u) => {
-    const m = (u||'').match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);
-    return m ? m[1] : null;
-  };
-
   const handleAdd = () => {
     if (!url.trim()) return;
     db.collection('video_mau').add({ url: url.trim(), notes: notes.trim(), market, status: 'Chờ duyệt', createdAt: new Date().toISOString() });
     setUrl(''); setNotes(''); setMarket(''); setAdding(false);
-  };
-
-  const exportExcel = () => {
-    const rows = [...videos]
-      .sort((a,b) => (a.createdAt||'').localeCompare(b.createdAt||''))
-      .map((v, i) => ({
-        'STT': i + 1,
-        'Nền tảng': getPlatform(v.url||'').name,
-        'Link': v.url || '',
-        'Ghi chú': v.notes || '',
-        'Thị trường': v.market || '',
-        'Trạng thái': v.status || 'Chờ duyệt',
-        'Ngày thêm': v.createdAt ? v.createdAt.slice(0,10) : '',
-      }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    ws['!cols'] = [
-      {wch:5},{wch:12},{wch:55},{wch:50},{wch:16},{wch:14},{wch:12}
-    ];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Video mẫu');
-    XLSX.writeFile(wb, `video-mau-${new Date().toISOString().slice(0,10)}.xlsx`);
   };
 
   const STATUSES = ['Chờ duyệt', 'Đã duyệt', 'Đã book KOC'];
@@ -2316,7 +2290,7 @@ function VideoMauPanel() {
   };
   const MARKETS = ['🇹🇼 Đài Loan', '🇮🇩 Indonesia', '🇲🇾 Malaysia'];
 
-  const sorted = [...videos].sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
+  const sorted = [...videos].sort((a,b) => (a.createdAt||'').localeCompare(b.createdAt||''));
   const filtered = sorted.filter(v =>
     (!filterMarket || v.market === filterMarket) &&
     (!filterStatus || (v.status||'Chờ duyệt') === filterStatus)
@@ -2331,16 +2305,9 @@ function VideoMauPanel() {
           <div style={{fontSize:16,fontWeight:700,marginBottom:3}}>🎬 Video mẫu thị trường</div>
           <div style={{fontSize:13,color:'var(--text-secondary)'}}>Nhân sự gắn link video hay → chị xem và book KOC quay tương tự</div>
         </div>
-        <div style={{display:'flex',gap:8,flexShrink:0}}>
-          {videos.length > 0 && (
-            <button className="btn btn-ghost btn-sm" style={{whiteSpace:'nowrap'}} onClick={exportExcel} title="Tải file Excel">
-              📥 Xuất Excel
-            </button>
-          )}
-          <button className="btn btn-primary btn-sm" style={{whiteSpace:'nowrap'}} onClick={() => setAdding(o => !o)}>
-            {adding ? '✕ Đóng' : '+ Thêm video'}
-          </button>
-        </div>
+        <button className="btn btn-primary btn-sm" style={{whiteSpace:'nowrap',flexShrink:0}} onClick={() => setAdding(o => !o)}>
+          {adding ? '✕ Đóng' : '+ Thêm video'}
+        </button>
       </div>
 
       {/* Add form */}
@@ -2361,10 +2328,10 @@ function VideoMauPanel() {
         </div>
       )}
 
-      {/* Filter bar + count */}
+      {/* Filter bar */}
       {!loading && videos.length > 0 && (
-        <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:14,flexWrap:'wrap'}}>
-          <span style={{fontSize:13,color:'var(--text-secondary)',marginRight:4}}>
+        <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12,flexWrap:'wrap'}}>
+          <span style={{fontSize:13,color:'var(--text-secondary)'}}>
             {filtered.length}/{videos.length} video
             {countPending > 0 && <span style={{marginLeft:6,background:'#fef9c3',color:'#854d0e',border:'1px solid #ca8a04',borderRadius:12,padding:'1px 8px',fontSize:11,fontWeight:700}}>{countPending} chờ duyệt</span>}
           </span>
@@ -2382,7 +2349,7 @@ function VideoMauPanel() {
         </div>
       )}
 
-      {/* Video grid */}
+      {/* Table */}
       {loading ? (
         <div className="loading-state">⏳ Đang tải...</div>
       ) : videos.length === 0 ? (
@@ -2396,39 +2363,61 @@ function VideoMauPanel() {
           <div className="empty-text">Không có video nào khớp với bộ lọc.</div>
         </div>
       ) : (
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))',gap:14}}>
-          {filtered.map(v => {
-            const plat = getPlatform(v.url||'');
-            const ytId = getYtId(v.url||'');
-            const ss = STATUS_STYLE[v.status] || STATUS_STYLE['Chờ duyệt'];
-            return (
-              <div key={v.id} className="card" style={{padding:0,overflow:'hidden',display:'flex',flexDirection:'column'}}>
-                {ytId ? (
-                  <img src={`https://img.youtube.com/vi/${ytId}/mqdefault.jpg`} alt="" style={{width:'100%',height:148,objectFit:'cover',display:'block'}}/>
-                ) : (
-                  <div style={{width:'100%',height:72,background:'var(--surface-2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:34}}>
-                    {plat.icon}
-                  </div>
-                )}
-                <div style={{padding:'12px 14px',flex:1,display:'flex',flexDirection:'column',gap:6}}>
-                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:6}}>
-                    <a href={v.url} target="_blank" rel="noopener" style={{color:'var(--accent)',fontSize:13,fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flex:1}} title={v.url}>
-                      {plat.icon} Xem trên {plat.name}
-                    </a>
-                    <button className="btn btn-danger btn-sm btn-icon" style={{flexShrink:0,fontSize:13}} onClick={() => { if(confirm('Xóa video này?')) db.collection('video_mau').doc(v.id).delete(); }}>🗑</button>
-                  </div>
-                  {v.market && <div style={{fontSize:11,color:'var(--text-secondary)'}}>{v.market}</div>}
-                  {v.notes && <div style={{fontSize:13,color:'var(--text)',lineHeight:1.5,flex:1}}>{v.notes}</div>}
-                  <div style={{marginTop:4}}>
-                    <select value={v.status||'Chờ duyệt'} onChange={e => db.collection('video_mau').doc(v.id).update({status:e.target.value})}
-                      style={{fontSize:12,padding:'3px 10px',borderRadius:20,...ss,fontWeight:600,cursor:'pointer',outline:'none',appearance:'none',WebkitAppearance:'none'}}>
-                      {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="card" style={{padding:0,overflow:'hidden'}}>
+          <div style={{overflowX:'auto'}}>
+            <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+              <thead>
+                <tr style={{background:'var(--surface-2)',borderBottom:'2px solid var(--border)'}}>
+                  <th style={{padding:'10px 12px',textAlign:'center',fontWeight:700,color:'var(--text-secondary)',width:48,fontSize:12}}>#</th>
+                  <th style={{padding:'10px 12px',textAlign:'left',fontWeight:700,color:'var(--text-secondary)',fontSize:12,width:100}}>Nền tảng</th>
+                  <th style={{padding:'10px 12px',textAlign:'left',fontWeight:700,color:'var(--text-secondary)',fontSize:12}}>Link video</th>
+                  <th style={{padding:'10px 12px',textAlign:'left',fontWeight:700,color:'var(--text-secondary)',fontSize:12}}>Ghi chú</th>
+                  <th style={{padding:'10px 12px',textAlign:'left',fontWeight:700,color:'var(--text-secondary)',fontSize:12,width:130}}>Thị trường</th>
+                  <th style={{padding:'10px 12px',textAlign:'left',fontWeight:700,color:'var(--text-secondary)',fontSize:12,width:140}}>Trạng thái</th>
+                  <th style={{padding:'10px 12px',textAlign:'center',fontWeight:700,color:'var(--text-secondary)',fontSize:12,width:90}}>Ngày thêm</th>
+                  <th style={{width:40}}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((v, i) => {
+                  const plat = getPlatform(v.url||'');
+                  const ss = STATUS_STYLE[v.status] || STATUS_STYLE['Chờ duyệt'];
+                  return (
+                    <tr key={v.id} style={{borderBottom:'1px solid var(--border)'}}
+                      onMouseEnter={e => e.currentTarget.style.background='var(--surface-2)'}
+                      onMouseLeave={e => e.currentTarget.style.background=''}>
+                      <td style={{padding:'10px 12px',textAlign:'center',color:'var(--text-muted)',fontWeight:600}}>{i+1}</td>
+                      <td style={{padding:'10px 12px'}}>
+                        <span style={{fontSize:15,marginRight:4}}>{plat.icon}</span>
+                        <span style={{color:'var(--text-secondary)',fontSize:12}}>{plat.name}</span>
+                      </td>
+                      <td style={{padding:'10px 12px',maxWidth:260}}>
+                        <a href={v.url} target="_blank" rel="noopener"
+                          style={{color:'var(--accent)',fontWeight:500,wordBreak:'break-all',fontSize:12,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}
+                          title={v.url}>{v.url}</a>
+                      </td>
+                      <td style={{padding:'10px 12px',color:'var(--text)',lineHeight:1.5,maxWidth:280}}>
+                        <div style={{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{v.notes||'—'}</div>
+                      </td>
+                      <td style={{padding:'10px 12px',color:'var(--text-secondary)',fontSize:12,whiteSpace:'nowrap'}}>{v.market||'—'}</td>
+                      <td style={{padding:'10px 12px'}}>
+                        <select value={v.status||'Chờ duyệt'} onChange={e => db.collection('video_mau').doc(v.id).update({status:e.target.value})}
+                          style={{fontSize:11,padding:'3px 10px',borderRadius:20,...ss,fontWeight:700,cursor:'pointer',outline:'none',appearance:'none',WebkitAppearance:'none',whiteSpace:'nowrap'}}>
+                          {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                      </td>
+                      <td style={{padding:'10px 12px',textAlign:'center',color:'var(--text-muted)',fontSize:11,whiteSpace:'nowrap'}}>
+                        {v.createdAt ? v.createdAt.slice(0,10) : '—'}
+                      </td>
+                      <td style={{padding:'10px 8px',textAlign:'center'}}>
+                        <button className="btn btn-danger btn-sm btn-icon" style={{fontSize:12}} onClick={() => { if(confirm('Xóa video này?')) db.collection('video_mau').doc(v.id).delete(); }}>🗑</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
