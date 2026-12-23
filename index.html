@@ -2444,7 +2444,7 @@ function ContentTab({ apiKey }) {
           </div>
         ))}
       </aside>
-      <div className={`content-main${activeSection==='kienthuc'?' content-main--wide':''}`}>
+      <div className={`content-main${(activeSection==='kienthuc'||activeSection==='videomau')?' content-main--wide':''}`}>
         {activeSection === 'kienthuc' && <KnowledgeContentPanel/>}
         {activeSection === 'video' && <VideoAnalysisPanel apiKey={apiKey}/>}
         {activeSection === 'videomau' && <VideoMauPanel/>}
