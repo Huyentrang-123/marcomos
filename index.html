@@ -2287,8 +2287,11 @@ function VideoMauPanel() {
     return { icon: '🔗', name: 'Link' };
   };
 
+  const isDuplicate = (u) => videos.some(v => v.url && v.url.trim() === u.trim());
+
   const handleAdd = () => {
     if (!url.trim()) return;
+    if (isDuplicate(url)) return;
     db.collection('video_mau').add({ url: url.trim(), notes: notes.trim(), market, status: 'Chờ duyệt', createdAt: new Date().toISOString() });
     setUrl(''); setNotes(''); setMarket(''); setAdding(false);
   };
@@ -2325,14 +2328,23 @@ function VideoMauPanel() {
       {adding && (
         <div className="card" style={{padding:16,marginBottom:14}}>
           <div style={{display:'flex',flexDirection:'column',gap:10}}>
-            <input className="form-input" placeholder="Dán link video (TikTok, Instagram, YouTube, Facebook)..." value={url} onChange={e => setUrl(e.target.value)}/>
+            <div>
+              <input className="form-input" placeholder="Dán link video (TikTok, Instagram, YouTube, Facebook)..." value={url}
+                onChange={e => setUrl(e.target.value)}
+                style={isDuplicate(url) ? {borderColor:'#ef4444',background:'#fef2f2'} : {}}/>
+              {isDuplicate(url) && (
+                <div style={{marginTop:4,fontSize:12,color:'#ef4444',fontWeight:600}}>
+                  ⚠️ Link này đã có trong danh sách rồi, không thể thêm trùng.
+                </div>
+              )}
+            </div>
             <textarea className="form-input" placeholder="Ghi chú: video hay ở điểm nào, phong cách thế nào, KOC nào phù hợp..." value={notes} onChange={e => setNotes(e.target.value)} rows={2} style={{resize:'vertical'}}/>
             <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
               <select className="form-select" value={market} onChange={e => setMarket(e.target.value)} style={{minWidth:140}}>
                 <option value="">Thị trường (tùy chọn)</option>
                 {MARKETS.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
-              <button className="btn btn-primary btn-sm" onClick={handleAdd} disabled={!url.trim()}>Lưu</button>
+              <button className="btn btn-primary btn-sm" onClick={handleAdd} disabled={!url.trim() || isDuplicate(url)}>Lưu</button>
               <button className="btn btn-ghost btn-sm" onClick={() => setAdding(false)}>Hủy</button>
             </div>
           </div>
