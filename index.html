@@ -2258,11 +2258,123 @@ function KnowledgeContentPanel() {
   );
 }
 
+function VideoMauPanel() {
+  const [videos, loading] = useFirestoreCol('video_mau');
+  const [adding, setAdding] = useState(false);
+  const [url, setUrl] = useState('');
+  const [notes, setNotes] = useState('');
+  const [market, setMarket] = useState('');
+
+  const getPlatform = (u) => {
+    if (/tiktok\.com/i.test(u)) return { icon: '🎵', name: 'TikTok' };
+    if (/instagram\.com/i.test(u)) return { icon: '📸', name: 'Instagram' };
+    if (/youtu\.be|youtube\.com/i.test(u)) return { icon: '▶️', name: 'YouTube' };
+    if (/facebook\.com|fb\.com|fb\.watch/i.test(u)) return { icon: '📘', name: 'Facebook' };
+    return { icon: '🔗', name: 'Link' };
+  };
+
+  const getYtId = (u) => {
+    const m = (u||'').match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  };
+
+  const handleAdd = () => {
+    if (!url.trim()) return;
+    db.collection('video_mau').add({ url: url.trim(), notes: notes.trim(), market, status: 'Chờ duyệt', createdAt: new Date().toISOString() });
+    setUrl(''); setNotes(''); setMarket(''); setAdding(false);
+  };
+
+  const STATUSES = ['Chờ duyệt', 'Đã duyệt', 'Đã book KOC'];
+  const STATUS_STYLE = {
+    'Chờ duyệt': { background:'#fef9c3', color:'#854d0e', border:'1.5px solid #ca8a04' },
+    'Đã duyệt':  { background:'#dcfce7', color:'#15803d', border:'1.5px solid #16a34a' },
+    'Đã book KOC': { background:'#dbeafe', color:'#1d4ed8', border:'1.5px solid #2563eb' },
+  };
+
+  return (
+    <div style={{padding:'20px 24px'}}>
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,gap:12}}>
+        <div>
+          <div style={{fontSize:16,fontWeight:700,marginBottom:4}}>🎬 Video mẫu thị trường</div>
+          <div style={{fontSize:13,color:'var(--text-secondary)'}}>Nhân sự gắn link video hay → chị xem và book KOC quay tương tự</div>
+        </div>
+        <button className="btn btn-primary btn-sm" style={{whiteSpace:'nowrap'}} onClick={() => setAdding(o => !o)}>
+          {adding ? '✕ Đóng' : '+ Thêm video'}
+        </button>
+      </div>
+
+      {adding && (
+        <div className="card" style={{padding:16,marginBottom:16}}>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            <input className="form-input" placeholder="Dán link video (TikTok, Instagram, YouTube, Facebook)..." value={url} onChange={e => setUrl(e.target.value)}/>
+            <textarea className="form-input" placeholder="Ghi chú: video hay ở điểm nào, phong cách thế nào, KOC nào phù hợp..." value={notes} onChange={e => setNotes(e.target.value)} rows={2} style={{resize:'vertical'}}/>
+            <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
+              <select className="form-select" value={market} onChange={e => setMarket(e.target.value)} style={{minWidth:140}}>
+                <option value="">Thị trường (tùy chọn)</option>
+                <option value="🇹🇼 Đài Loan">🇹🇼 Đài Loan</option>
+                <option value="🇮🇩 Indonesia">🇮🇩 Indonesia</option>
+                <option value="🇲🇾 Malaysia">🇲🇾 Malaysia</option>
+              </select>
+              <button className="btn btn-primary btn-sm" onClick={handleAdd} disabled={!url.trim()}>Lưu</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setAdding(false)}>Hủy</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="loading-state">⏳ Đang tải...</div>
+      ) : videos.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-icon">🎬</div>
+          <div className="empty-text">Chưa có video mẫu nào. Nhân sự hãy thêm link video hay để chị tham khảo!</div>
+        </div>
+      ) : (
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(270px,1fr))',gap:14}}>
+          {[...videos].sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||'')).map(v => {
+            const plat = getPlatform(v.url||'');
+            const ytId = getYtId(v.url||'');
+            const ss = STATUS_STYLE[v.status] || STATUS_STYLE['Chờ duyệt'];
+            return (
+              <div key={v.id} className="card" style={{padding:0,overflow:'hidden',display:'flex',flexDirection:'column'}}>
+                {ytId ? (
+                  <img src={`https://img.youtube.com/vi/${ytId}/mqdefault.jpg`} alt="" style={{width:'100%',height:148,objectFit:'cover',display:'block'}}/>
+                ) : (
+                  <div style={{width:'100%',height:72,background:'var(--surface-2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:32}}>
+                    {plat.icon}
+                  </div>
+                )}
+                <div style={{padding:'12px 14px',flex:1,display:'flex',flexDirection:'column',gap:6}}>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:6}}>
+                    <a href={v.url} target="_blank" rel="noopener" style={{color:'var(--accent)',fontSize:13,fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flex:1}} title={v.url}>
+                      {plat.icon} Xem trên {plat.name}
+                    </a>
+                    <button className="btn btn-danger btn-sm btn-icon" style={{flexShrink:0,fontSize:13}} onClick={() => { if(confirm('Xóa video này?')) db.collection('video_mau').doc(v.id).delete(); }}>🗑</button>
+                  </div>
+                  {v.market && <div style={{fontSize:11,color:'var(--text-secondary)'}}>{v.market}</div>}
+                  {v.notes && <div style={{fontSize:13,color:'var(--text)',lineHeight:1.5,flex:1}}>{v.notes}</div>}
+                  <div style={{marginTop:4}}>
+                    <select value={v.status||'Chờ duyệt'} onChange={e => db.collection('video_mau').doc(v.id).update({status:e.target.value})}
+                      style={{fontSize:12,padding:'3px 10px',borderRadius:20,...ss,fontWeight:600,cursor:'pointer',outline:'none',appearance:'none',WebkitAppearance:'none'}}>
+                      {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ContentTab({ apiKey }) {
   const [activeSection, setActiveSection] = useLocalStorage('marcomos_content_section', 'kienthuc');
   const sections = [
     { id: 'kienthuc', icon: '📝', label: 'Content kiến thức' },
     { id: 'video', icon: '📹', label: 'Phân tích video' },
+    { id: 'videomau', icon: '🎬', label: 'Video mẫu' },
   ];
   return (
     <div className="content-tab-layout">
@@ -2278,6 +2390,7 @@ function ContentTab({ apiKey }) {
       <div className={`content-main${activeSection==='kienthuc'?' content-main--wide':''}`}>
         {activeSection === 'kienthuc' && <KnowledgeContentPanel/>}
         {activeSection === 'video' && <VideoAnalysisPanel apiKey={apiKey}/>}
+        {activeSection === 'videomau' && <VideoMauPanel/>}
       </div>
     </div>
   );
