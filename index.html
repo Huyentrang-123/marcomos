@@ -2264,6 +2264,8 @@ function VideoMauPanel() {
   const [url, setUrl] = useState('');
   const [notes, setNotes] = useState('');
   const [market, setMarket] = useState('');
+  const [filterMarket, setFilterMarket] = useState('');
+  const [filterStatus, setFilterStatus] = useState('');
 
   const getPlatform = (u) => {
     if (/tiktok\.com/i.test(u)) return { icon: '🎵', name: 'TikTok' };
@@ -2286,16 +2288,25 @@ function VideoMauPanel() {
 
   const STATUSES = ['Chờ duyệt', 'Đã duyệt', 'Đã book KOC'];
   const STATUS_STYLE = {
-    'Chờ duyệt': { background:'#fef9c3', color:'#854d0e', border:'1.5px solid #ca8a04' },
-    'Đã duyệt':  { background:'#dcfce7', color:'#15803d', border:'1.5px solid #16a34a' },
-    'Đã book KOC': { background:'#dbeafe', color:'#1d4ed8', border:'1.5px solid #2563eb' },
+    'Chờ duyệt':  { background:'#fef9c3', color:'#854d0e', border:'1.5px solid #ca8a04' },
+    'Đã duyệt':   { background:'#dcfce7', color:'#15803d', border:'1.5px solid #16a34a' },
+    'Đã book KOC':{ background:'#dbeafe', color:'#1d4ed8', border:'1.5px solid #2563eb' },
   };
+  const MARKETS = ['🇹🇼 Đài Loan', '🇮🇩 Indonesia', '🇲🇾 Malaysia'];
+
+  const sorted = [...videos].sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
+  const filtered = sorted.filter(v =>
+    (!filterMarket || v.market === filterMarket) &&
+    (!filterStatus || (v.status||'Chờ duyệt') === filterStatus)
+  );
+  const countPending = videos.filter(v => !v.status || v.status === 'Chờ duyệt').length;
 
   return (
     <div style={{padding:'20px 24px'}}>
-      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,gap:12}}>
+      {/* Header */}
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:14,gap:12}}>
         <div>
-          <div style={{fontSize:16,fontWeight:700,marginBottom:4}}>🎬 Video mẫu thị trường</div>
+          <div style={{fontSize:16,fontWeight:700,marginBottom:3}}>🎬 Video mẫu thị trường</div>
           <div style={{fontSize:13,color:'var(--text-secondary)'}}>Nhân sự gắn link video hay → chị xem và book KOC quay tương tự</div>
         </div>
         <button className="btn btn-primary btn-sm" style={{whiteSpace:'nowrap'}} onClick={() => setAdding(o => !o)}>
@@ -2303,17 +2314,16 @@ function VideoMauPanel() {
         </button>
       </div>
 
+      {/* Add form */}
       {adding && (
-        <div className="card" style={{padding:16,marginBottom:16}}>
+        <div className="card" style={{padding:16,marginBottom:14}}>
           <div style={{display:'flex',flexDirection:'column',gap:10}}>
             <input className="form-input" placeholder="Dán link video (TikTok, Instagram, YouTube, Facebook)..." value={url} onChange={e => setUrl(e.target.value)}/>
             <textarea className="form-input" placeholder="Ghi chú: video hay ở điểm nào, phong cách thế nào, KOC nào phù hợp..." value={notes} onChange={e => setNotes(e.target.value)} rows={2} style={{resize:'vertical'}}/>
             <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
               <select className="form-select" value={market} onChange={e => setMarket(e.target.value)} style={{minWidth:140}}>
                 <option value="">Thị trường (tùy chọn)</option>
-                <option value="🇹🇼 Đài Loan">🇹🇼 Đài Loan</option>
-                <option value="🇮🇩 Indonesia">🇮🇩 Indonesia</option>
-                <option value="🇲🇾 Malaysia">🇲🇾 Malaysia</option>
+                {MARKETS.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
               <button className="btn btn-primary btn-sm" onClick={handleAdd} disabled={!url.trim()}>Lưu</button>
               <button className="btn btn-ghost btn-sm" onClick={() => setAdding(false)}>Hủy</button>
@@ -2322,6 +2332,28 @@ function VideoMauPanel() {
         </div>
       )}
 
+      {/* Filter bar + count */}
+      {!loading && videos.length > 0 && (
+        <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:14,flexWrap:'wrap'}}>
+          <span style={{fontSize:13,color:'var(--text-secondary)',marginRight:4}}>
+            {filtered.length}/{videos.length} video
+            {countPending > 0 && <span style={{marginLeft:6,background:'#fef9c3',color:'#854d0e',border:'1px solid #ca8a04',borderRadius:12,padding:'1px 8px',fontSize:11,fontWeight:700}}>{countPending} chờ duyệt</span>}
+          </span>
+          <select className="form-select" value={filterMarket} onChange={e => setFilterMarket(e.target.value)} style={{fontSize:12,padding:'4px 10px',minWidth:0}}>
+            <option value="">Tất cả thị trường</option>
+            {MARKETS.map(m => <option key={m} value={m}>{m}</option>)}
+          </select>
+          <select className="form-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)} style={{fontSize:12,padding:'4px 10px',minWidth:0}}>
+            <option value="">Tất cả trạng thái</option>
+            {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+          {(filterMarket || filterStatus) && (
+            <button className="btn btn-ghost btn-sm" style={{fontSize:12}} onClick={() => { setFilterMarket(''); setFilterStatus(''); }}>✕ Bỏ lọc</button>
+          )}
+        </div>
+      )}
+
+      {/* Video grid */}
       {loading ? (
         <div className="loading-state">⏳ Đang tải...</div>
       ) : videos.length === 0 ? (
@@ -2329,9 +2361,14 @@ function VideoMauPanel() {
           <div className="empty-icon">🎬</div>
           <div className="empty-text">Chưa có video mẫu nào. Nhân sự hãy thêm link video hay để chị tham khảo!</div>
         </div>
+      ) : filtered.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-icon">🔍</div>
+          <div className="empty-text">Không có video nào khớp với bộ lọc.</div>
+        </div>
       ) : (
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(270px,1fr))',gap:14}}>
-          {[...videos].sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||'')).map(v => {
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))',gap:14}}>
+          {filtered.map(v => {
             const plat = getPlatform(v.url||'');
             const ytId = getYtId(v.url||'');
             const ss = STATUS_STYLE[v.status] || STATUS_STYLE['Chờ duyệt'];
@@ -2340,7 +2377,7 @@ function VideoMauPanel() {
                 {ytId ? (
                   <img src={`https://img.youtube.com/vi/${ytId}/mqdefault.jpg`} alt="" style={{width:'100%',height:148,objectFit:'cover',display:'block'}}/>
                 ) : (
-                  <div style={{width:'100%',height:72,background:'var(--surface-2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:32}}>
+                  <div style={{width:'100%',height:72,background:'var(--surface-2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:34}}>
                     {plat.icon}
                   </div>
                 )}
