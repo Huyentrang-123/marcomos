@@ -492,6 +492,11 @@
     .kt-auto { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
     .kt-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; z-index: 1100; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
     .kt-toast.warn { background: var(--warning); }
+    .kt-play { color: var(--accent); font-size: 11px; }
+    .kt-prop { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .kt-prop summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+    .kt-vbox { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 10px; margin-bottom: 14px; }
+    .kt-vnote { flex: 1; min-width: 220px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -1912,7 +1917,7 @@ function VideoAnalysisPanel({ apiKey }) {
 /* ── CONTENT KIẾN THỨC ──
    3 nhóm chủ đề trên một trang. Kịch bản và video mẫu mặc định nằm trong
    assets/js/content-data.js; mọi chỉnh sửa lưu chung trên Firestore
-   (kt_topics, kt_videos) để cả phòng cùng thấy. */
+   (kt_topics) để cả phòng cùng thấy. Mỗi kịch bản có thể gắn 1 video mẫu (video: {url, note}). */
 const KT_STATUS_COLORS = ['var(--text-muted)', 'var(--warning)', 'var(--accent)', '#0284c7', 'var(--success)'];
 
 function ktCat(id) {
@@ -1937,7 +1942,8 @@ function ktClassify(text) {
 const ktEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function ktWordDownload(topics, filename) {
-  const body = topics.map(t => `<h1>${ktEsc(t.title)}</h1>` + String(t.script || '').split('\n').map(line =>
+  const body = topics.map(t => `<h1>${ktEsc(t.title)}</h1>` + (t.video && t.video.url
+    ? `<p><b>Video mẫu:</b> ${ktEsc(t.video.url)}</p>` + (t.video.note ? `<p><b>Điểm học:</b> ${ktEsc(t.video.note)}</p>` : '') : '') + String(t.script || '').split('\n').map(line =>
     line.startsWith('# ') ? `<h2>${ktEsc(line.slice(2))}</h2>` : (line.trim() ? `<p>${ktEsc(line)}</p>` : '')
   ).join('')).join('<br style="page-break-before:always">');
   const html = `<html><head><meta charset="utf-8"><title>${ktEsc(filename)}</title>
@@ -2015,43 +2021,34 @@ function KtScriptDoc({ script }) {
   );
 }
 
-const KT_NEW_SCRIPT =
-`Khung: · Độ dài: khoảng … giây · Từ khóa bình luận:
-Nỗi đau khách hàng:
-
-# Mở đầu (0–3 giây)
-""
-
-# Nội dung chính
-"Thứ nhất, …"
-"Thứ hai, …"
-"Thứ ba, …"
-
-# Chốt
-""
-
-# Kêu gọi hành động
-""
-
-# Hình ảnh
-`;
-
 function KtTopicModal({ topic, newCat, onClose, onNotice }) {
   const [editing, setEditing] = useState(!topic);
   const [form, setForm] = useState(() => topic
-    ? { title: topic.title, cat: topic.cat, status: topic.status || 0, script: topic.script }
-    : { title: '', cat: newCat || 'kien-thuc-da', status: 0, script: KT_NEW_SCRIPT });
+    ? { title: topic.title, cat: topic.cat, status: topic.status || 0, script: topic.script,
+        videoUrl: (topic.video && topic.video.url) || '', videoNote: (topic.video && topic.video.note) || '' }
+    : { title: '', cat: newCat || 'kien-thuc-da', status: 0, script: CONTENT_LIB.newScript, videoUrl: '', videoNote: '' });
+  const [manual, setManual] = useState(!!topic || !!newCat);
   const [busy, setBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const guess = ktClassify(form.title + ' ' + form.videoNote);
+  const set = (k, v) => setForm(f => {
+    const next = { ...f, [k]: v };
+    if (!manual && (k === 'title' || k === 'videoNote')) { const g = ktClassify(next.title + ' ' + next.videoNote); if (g) next.cat = g; }
+    return next;
+  });
 
   const save = async () => {
     if (!form.title.trim()) { onNotice('Nhập tên kịch bản', true); return; }
+    const url = form.videoUrl.trim();
+    if (url && !/^https?:\/\//i.test(url)) { onNotice('Link video bắt đầu bằng https://', true); return; }
     setBusy(true);
     try {
       const id = topic ? topic.id : 't' + Date.now().toString(36);
-      await ktSave('kt_topics', id, { ...form, title: form.title.trim(), ...(topic ? {} : { createdAt: new Date().toISOString() }) });
-      onNotice('Đã lưu kịch bản');
+      const { videoUrl, videoNote, ...rest } = form;
+      await ktSave('kt_topics', id, { ...rest, title: form.title.trim(),
+        video: url ? { url, note: videoNote.trim() } : null,
+        ...(topic ? {} : { createdAt: new Date().toISOString() }) });
+      onNotice(`Đã lưu vào nhóm "${ktCat(form.cat).label}"`);
       onClose();
     } catch (e) { console.error(e); onNotice('Không lưu được, kiểm tra mạng rồi thử lại', true); setBusy(false); }
   };
@@ -2061,11 +2058,12 @@ function KtTopicModal({ topic, newCat, onClose, onNotice }) {
     try { await ktSave('kt_topics', topic.id, { deleted: true }); onNotice('Đã xóa kịch bản'); onClose(); }
     catch (e) { console.error(e); onNotice('Không xóa được, thử lại', true); setBusy(false); }
   };
-  const copy = () => navigator.clipboard.writeText(`${topic.title}\n\n${String(topic.script).replace(/^# /gm, '')}`)
+  const copy = () => navigator.clipboard.writeText(`${topic.title}\n${topic.video && topic.video.url ? topic.video.url + '\n' : ''}\n${String(topic.script).replace(/^# /gm, '')}`)
     .then(() => onNotice('Đã copy kịch bản'), () => onNotice('Trình duyệt chặn copy, hãy bôi đen để copy', true));
 
   if (!editing) {
     const c = ktCat(topic.cat);
+    const v = topic.video && topic.video.url ? topic.video : null;
     return (
       <KtModal title={topic.title} onClose={onClose} wide footer={<>
         <button className="btn btn-secondary" onClick={copy}>📋 Copy</button>
@@ -2073,6 +2071,12 @@ function KtTopicModal({ topic, newCat, onClose, onNotice }) {
         <button className="btn btn-primary" onClick={() => setEditing(true)}>✏️ Sửa</button>
       </>}>
         <div className="kt-meta"><span className="kt-tag">{c.icon} {c.label}</span><KtStatus status={topic.status}/></div>
+        {v && (
+          <div className="kt-vbox">
+            <a className="btn btn-primary btn-sm" href={v.url} target="_blank" rel="noopener">▶ Xem video mẫu</a>
+            {v.note && <div className="kt-vnote"><b>Điểm học:</b> {v.note}</div>}
+          </div>
+        )}
         <KtScriptDoc script={topic.script}/>
       </KtModal>
     );
@@ -2086,76 +2090,26 @@ function KtTopicModal({ topic, newCat, onClose, onNotice }) {
     </>}>
       <div className="form-group"><label className="form-label">Tên kịch bản</label>
         <input className="form-input" value={form.title} onChange={e => set('title', e.target.value)} placeholder="Ví dụ: 3 sai lầm khi dùng kem chống nắng" autoFocus/></div>
+      <div className="form-group" style={{ marginTop: 12 }}><label className="form-label">Link video mẫu <span className="kt-muted">(không bắt buộc)</span></label>
+        <input className="form-input" value={form.videoUrl} onChange={e => set('videoUrl', e.target.value)} placeholder="https://www.instagram.com/p/…"/></div>
+      <div className="form-group" style={{ marginTop: 12 }}><label className="form-label">Điểm học từ video mẫu</label>
+        <textarea className="form-textarea" rows={2} value={form.videoNote} onChange={e => set('videoNote', e.target.value)} placeholder="Video nói gì, cách mở đầu, cách kết…"/></div>
       <div className="form-grid" style={{ marginTop: 12 }}>
         <div className="form-group"><label className="form-label">Nhóm chủ đề</label>
-          <select className="form-select" value={form.cat} onChange={e => set('cat', e.target.value)}>
+          <select className="form-select" value={form.cat} onChange={e => { setManual(true); setForm(f => ({ ...f, cat: e.target.value })); }}>
             {CONTENT_LIB.categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
-          </select></div>
+          </select>
+          <div className="kt-auto">{guess
+            ? `Tự động phân loại: ${ktCat(guess).label}${manual && guess !== form.cat ? ' (đang giữ nhóm đã chọn)' : ''}`
+            : 'Tự động phân loại: chưa đủ từ khóa, hãy chọn nhóm bằng tay.'}</div></div>
         <div className="form-group"><label className="form-label">Trạng thái</label>
           <select className="form-select" value={form.status} onChange={e => set('status', +e.target.value)}>
             {CONTENT_LIB.statuses.map((s, i) => <option key={i} value={i}>{s}</option>)}
           </select></div>
       </div>
       <div className="form-group" style={{ marginTop: 12 }}>
-        <label className="form-label">Nội dung kịch bản <span className="kt-muted">(dòng bắt đầu bằng "# " là tiêu đề đoạn)</span></label>
+        <label className="form-label">Nội dung kịch bản <span className="kt-muted">(đúng 3 đoạn: Đặt vấn đề, Phân tích, Kêu gọi hành động; dòng bắt đầu bằng "# " là tiêu đề đoạn)</span></label>
         <textarea className="form-textarea kt-editor" value={form.script} onChange={e => set('script', e.target.value)}/>
-      </div>
-    </KtModal>
-  );
-}
-
-function KtVideoModal({ video, presetCat, onClose, onNotice }) {
-  const [form, setForm] = useState(() => video
-    ? { url: video.url, title: video.title || '', note: video.note || '', cat: video.cat }
-    : { url: '', title: '', note: '', cat: presetCat || 'kien-thuc-da' });
-  const [manual, setManual] = useState(!!video || !!presetCat);
-  const [busy, setBusy] = useState(false);
-  const [confirmDel, setConfirmDel] = useState(false);
-  const guess = ktClassify(form.title + ' ' + form.note);
-
-  const change = (k, v) => setForm(f => {
-    const next = { ...f, [k]: v };
-    if (!manual) { const g = ktClassify(next.title + ' ' + next.note); if (g) next.cat = g; }
-    return next;
-  });
-
-  const save = async () => {
-    const url = form.url.trim();
-    if (!/^https?:\/\//i.test(url)) { onNotice('Dán link video bắt đầu bằng https://', true); return; }
-    setBusy(true);
-    try {
-      const id = video ? video.id : 'v' + Date.now().toString(36);
-      await ktSave('kt_videos', id, { ...form, url, title: form.title.trim(), note: form.note.trim(), ...(video ? {} : { createdAt: new Date().toISOString() }) });
-      onNotice(`Đã lưu vào nhóm "${ktCat(form.cat).label}"`);
-      onClose();
-    } catch (e) { console.error(e); onNotice('Không lưu được, kiểm tra mạng rồi thử lại', true); setBusy(false); }
-  };
-  const del = async () => {
-    if (!confirmDel) { setConfirmDel(true); return; }
-    setBusy(true);
-    try { await ktSave('kt_videos', video.id, { deleted: true }); onNotice('Đã xóa video mẫu'); onClose(); }
-    catch (e) { console.error(e); onNotice('Không xóa được, thử lại', true); setBusy(false); }
-  };
-
-  return (
-    <KtModal title={video ? 'Sửa video mẫu' : 'Thêm video mẫu'} onClose={onClose} footer={<>
-      {video && <button className="btn btn-danger" style={{ marginRight: 'auto' }} disabled={busy} onClick={del}>{confirmDel ? 'Bấm lần nữa để xóa' : 'Xóa'}</button>}
-      <button className="btn btn-secondary" disabled={busy} onClick={onClose}>Hủy</button>
-      <button className="btn btn-primary" disabled={busy} onClick={save}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
-    </>}>
-      <div className="form-group"><label className="form-label">Link video</label>
-        <input className="form-input" value={form.url} onChange={e => change('url', e.target.value)} placeholder="https://www.instagram.com/p/…" autoFocus/></div>
-      <div className="form-group" style={{ marginTop: 12 }}><label className="form-label">Chủ đề video (tiếng Việt hoặc tiếng Trung)</label>
-        <input className="form-input" value={form.title} onChange={e => change('title', e.target.value)} placeholder="Ví dụ: 3 sai lầm khi dùng retinol"/></div>
-      <div className="form-group" style={{ marginTop: 12 }}><label className="form-label">Điểm học / tóm tắt nội dung</label>
-        <textarea className="form-textarea" rows={3} value={form.note} onChange={e => change('note', e.target.value)} placeholder="Video nói gì, cách mở đầu, cách kết…"/></div>
-      <div className="form-group" style={{ marginTop: 12 }}><label className="form-label">Nhóm chủ đề</label>
-        <select className="form-select" value={form.cat} onChange={e => { setManual(true); setForm(f => ({ ...f, cat: e.target.value })); }}>
-          {CONTENT_LIB.categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
-        </select>
-        <div className="kt-auto">{guess
-          ? `Tự động phân loại: ${ktCat(guess).label}${manual && guess !== form.cat ? ' (đang giữ nhóm bạn chọn)' : ''}`
-          : 'Tự động phân loại: chưa đủ từ khóa, hãy chọn nhóm bằng tay.'}</div>
       </div>
     </KtModal>
   );
@@ -2164,9 +2118,7 @@ function KtVideoModal({ video, presetCat, onClose, onNotice }) {
 function KnowledgeContentPanel() {
   const L = CONTENT_LIB;
   const [topicDocs, topicErr] = useKtDocs('kt_topics');
-  const [videoDocs, videoErr] = useKtDocs('kt_videos');
   const topics = useMemo(() => ktMerge(L.topics, topicDocs), [topicDocs]);
-  const videos = useMemo(() => ktMerge(L.videos, videoDocs), [videoDocs]);
   const [modal, setModal] = useState(null);
   const [notice, setNotice] = useState(null);
   const [checks, setChecks] = useState({});
@@ -2179,52 +2131,49 @@ function KnowledgeContentPanel() {
   };
   const close = () => setModal(null);
   const liveTopic = modal && modal.type === 'topic' && modal.id ? topics.find(t => t.id === modal.id) : null;
-  const liveVideo = modal && modal.type === 'video' && modal.id ? videos.find(v => v.id === modal.id) : null;
 
   return (
     <div className="kt-page">
       <div className="kt-header">
         <div>
           <div className="kt-title">📝 Content kiến thức</div>
-          <div className="kt-sub">2 video kiến thức mỗi tuần, xen kẽ video bán hàng. Bấm vào kịch bản để xem và sửa; dán link video mẫu để tự xếp vào đúng nhóm. Nội dung sửa được lưu chung cho cả phòng.</div>
+          <div className="kt-sub">2 video kiến thức mỗi tuần, xen kẽ video bán hàng. Mỗi kịch bản có đúng 3 phần và gắn sẵn video mẫu (dấu ▶). Bấm vào kịch bản để xem video, xem lời thoại và sửa. Nội dung sửa được lưu chung cho cả phòng.</div>
         </div>
         <div className="kt-actions">
-          <button className="btn btn-primary" onClick={() => setModal({ type: 'video' })}>+ Video mẫu</button>
-          <button className="btn btn-secondary" onClick={() => setModal({ type: 'topic', cat: 'kien-thuc-da' })}>+ Kịch bản</button>
+          <button className="btn btn-primary" onClick={() => setModal({ type: 'topic' })}>+ Kịch bản / video mẫu</button>
           <button className="btn btn-secondary" onClick={() => ktWordDownload(L.categories.flatMap(c => topics.filter(t => t.cat === c.id)), 'Kich ban video kien thuc')}>⬇ Tải tất cả (Word)</button>
         </div>
       </div>
 
-      {(topicErr || videoErr) && <div className="kt-warn">Chưa kết nối được dữ liệu chung, đang hiện nội dung mặc định. Phần sửa có thể chưa lưu được.</div>}
+      {topicErr && <div className="kt-warn">Chưa kết nối được dữ liệu chung, đang hiện nội dung mặc định. Phần sửa có thể chưa lưu được.</div>}
 
       <div className="kt-cols">
         {L.categories.map(c => {
-          const ts = topics.filter(t => t.cat === c.id);
-          const vs = videos.filter(v => v.cat === c.id);
+          const all = topics.filter(t => t.cat === c.id);
+          const ts = all.filter(t => t.video && t.video.url);
+          const proposed = all.filter(t => !(t.video && t.video.url));
+          const item = t => (
+            <button key={t.id} className="kt-item" onClick={() => setModal({ type: 'topic', id: t.id })}>
+              <span className="kt-item-title">{t.video && t.video.url && <span className="kt-play" title="Có video mẫu">▶ </span>}{t.title}</span>
+              <KtStatus status={t.status}/>
+            </button>
+          );
           return (
             <section key={c.id} className={`card kt-col kt-col-${c.id}`}>
               <div className="kt-col-title">{c.icon} {c.label}</div>
               <div className="kt-col-desc">{c.desc}</div>
 
-              <div className="kt-subhead">Kịch bản <span className="kt-count">{ts.length}</span></div>
-              {ts.map(t => (
-                <button key={t.id} className="kt-item" onClick={() => setModal({ type: 'topic', id: t.id })}>
-                  <span className="kt-item-title">{t.title}</span>
-                  <KtStatus status={t.status}/>
-                </button>
-              ))}
-              {!ts.length && <div className="kt-empty">Chưa có kịch bản</div>}
+              <div className="kt-subhead">Kịch bản theo video mẫu <span className="kt-count">{ts.length}</span></div>
+              {ts.map(item)}
+              {!ts.length && <div className="kt-empty">Chưa có kịch bản nào gắn video mẫu</div>}
               <button className="kt-add" onClick={() => setModal({ type: 'topic', cat: c.id })}>+ Thêm kịch bản</button>
 
-              <div className="kt-subhead">Video mẫu <span className="kt-count">{vs.length}</span></div>
-              {vs.map(v => (
-                <div key={v.id} className="kt-video" onClick={e => { if (!e.target.closest('a')) setModal({ type: 'video', id: v.id }); }}>
-                  <a href={v.url} target="_blank" rel="noopener">▶ {v.title || v.url}</a>
-                  {v.note && <div className="kt-video-note">{v.note}</div>}
-                </div>
-              ))}
-              {!vs.length && <div className="kt-empty">Chưa có video mẫu</div>}
-              <button className="kt-add" onClick={() => setModal({ type: 'video', cat: c.id })}>+ Thêm video mẫu</button>
+              {proposed.length > 0 && (
+                <details className="kt-prop">
+                  <summary>Kịch bản đề xuất, chưa có video mẫu <span className="kt-count">{proposed.length}</span></summary>
+                  {proposed.map(item)}
+                </details>
+              )}
             </section>
           );
         })}
@@ -2252,8 +2201,6 @@ function KnowledgeContentPanel() {
 
       {modal && modal.type === 'topic' && (modal.id ? liveTopic : true) &&
         <KtTopicModal key={modal.id || 'new'} topic={liveTopic} newCat={modal.cat} onClose={close} onNotice={notify}/>}
-      {modal && modal.type === 'video' && (modal.id ? liveVideo : true) &&
-        <KtVideoModal key={modal.id || 'new'} video={liveVideo} presetCat={modal.cat} onClose={close} onNotice={notify}/>}
       {notice && <div className={`kt-toast${notice.warn ? ' warn' : ''}`}>{notice.text}</div>}
     </div>
   );
