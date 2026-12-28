@@ -219,6 +219,187 @@ Nguồn: lời thoại dịch sang tiếng Việt từ video mẫu (tiếng Trun
 # Kêu gọi hành động (32–34 giây)
 "Bạn học được chưa?"` },
 
+    { id:'vs1', cat:'kien-thuc-da', status:0, title:'Vì sao nám càng trị càng nặng hơn',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7644196801079414037',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs2', cat:'kien-thuc-da', status:0, title:'Điều trị bao lâu sẽ hết nám',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7284935378274979073',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs3', cat:'hoat-chat', status:0, title:'Kem mờ nám an toàn cho da',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7382446972092878087',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs4', cat:'niem-tin', status:0, title:'Sản phẩm mắc quá sao mua được',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7283749506678541570',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs5', cat:'kien-thuc-da', status:0, title:'Sai lầm khiến trị nám mãi không hết',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7310079977385430274',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs6', cat:'hoat-chat', status:0, title:'Sai lầm cần tránh khi mua mỹ phẩm',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7277943310705003778',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs7', cat:'kien-thuc-da', status:0, title:'Tìm hiểu các cấp độ trong điều trị nám',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7616744511254826260',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs8', cat:'niem-tin', status:0, title:'Hãy kiên nhẫn để tái sinh làn da nám',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7481483820873649415',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs9', cat:'niem-tin', status:0, title:'Bạn sẽ không phải trị nám nữa nếu kiên nhẫn',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7346805739354197250',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs10', cat:'hoat-chat', status:0, title:'Nuôi dưỡng làn da đúng cách',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7634025550440320276',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs11', cat:'kien-thuc-da', status:0, title:'Càng nôn nóng nám càng trơ lì',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7618444121803328788',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+    { id:'vs12', cat:'kien-thuc-da', status:0, title:'Đừng đợi đến khi có nếp nhăn rồi mới bắt đầu',
+      video:{ url:'https://www.tiktok.com/@chungngocnhiceo/video/7603214488753458452',
+              note:'Video mẫu từ Kho video mẫu (TikTok @chungngocnhiceo), chủ đề trị nám.' },
+      script:
+`Khung: (điền sau khi có lời thoại) · Độ dài: khoảng … giây
+Nguồn: video mẫu TikTok @chungngocnhiceo. Chưa chép lời thoại, dán lời thoại của video vào 3 phần dưới đây.
+
+# Đặt vấn đề (0–… giây)
+""
+
+# Phân tích (…–… giây)
+""
+
+# Kêu gọi hành động (…–… giây)
+""` },
+
     { id:'t1', cat:'kien-thuc-da', status:0, title:'Càng rửa mặt da càng khô', script:
 `Khung: Bạn đang làm sai · Độ dài: khoảng 45 giây · Từ khóa bình luận: 洗臉
 Nỗi đau khách hàng: rửa mặt kỹ mỗi ngày mà da vẫn khô, căng rít.
